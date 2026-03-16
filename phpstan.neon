@@ -1,0 +1,27 @@
+includes:
+  - vendor/phpstan/phpstan/conf/bleedingEdge.neon
+parameters:
+  bootstrapFiles:
+    - tests/phpstan_bootstrap.php
+  stubFiles:
+    - apps/ide-stubs.php
+    - vendor/gmx/gmx-php/ide-stubs.php
+  excludePaths:
+    - apps/*/tests/*
+    - apps/*/vendor/*
+  paths:
+    - apps
+    - lib
+  level: 5
+  reportUnmatchedIgnoredErrors: false
+  treatPhpDocTypesAsCertain: false
+  ignoreErrors:
+    # GMX related
+    - '#(Class|unknown class|invalid type) gmx\\.*?#'
+    - '#Instantiated class gmx\\.*? not found#'
+    - '#Property .* has unknown class gmx\\.*? as its type#'
+    # X class related
+    - '#Call to (static|an undefined static) method .*(\\X::|\\X\.|\\X$)#'
+    - '#unknown class .*\\X($|\.|::)#'
+    # Global helpers
+    - '#Function (app|container|db|env|events|logger|queue|redis|request) not found#'

@@ -1,0 +1,12 @@
+{
+    "config": {
+        "autoloader-suffix": "3rdparty",
+        "vendor-dir": ".",
+        "classmap-authoritative": true,
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true
+    },
+    "require": {
+    }
+}

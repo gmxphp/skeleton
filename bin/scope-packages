@@ -1,0 +1,119 @@
+#!/usr/bin/env php
+<?php
+/**
+ * Copyright (C) 2026 Grand Media LLC. All rights reserved.
+ *
+ * This document is property of Grand Media LLC.
+ * It is a considered confidential and proprietary.
+ *
+ * This document may not be reproduced or transmitted in any form,
+ * in whole or in part, without the express written permission of
+ * Grand Media LLC.
+ */
+
+declare(strict_types=1);
+
+define('DEBUG_MODE', getenv('DEBUG') === '1' || in_array('--debug', $argv));
+
+const SCOPER_PATHS = [
+    '../../vendor/bin/php-scoper',
+    '../../vendor/humbug/php-scoper/bin/php-scoper'
+];
+const SCOPED_DIR = 'vendor-scoped';
+
+try {
+    if (!file_exists('composer.json')) {
+        echo "composer.json not found in the current directory.\n";
+        exit(1);
+    }
+
+    $composerJson = json_decode(file_get_contents('composer.json'), true);
+    if (json_last_error() !== JSON_ERROR_NONE) {
+        throw new Exception("Failed to parse composer.json: " . json_last_error_msg());
+    }
+
+    $enabled = $composerJson['extra']['enable-scoping'] ?? false;
+    if (!$enabled) {
+        echo "Package scoping disabled. Skipping...\n";
+        exit(0);
+    }
+
+    if (!file_exists('scoper.inc.php')) {
+        echo "Neither scoper.inc.php nor scoper.inc.dist.php found.\n";
+        exit(1);
+    }
+
+    $scoperPath = null;
+    foreach (SCOPER_PATHS as $path) {
+        if (file_exists($path)) {
+            $scoperPath = $path;
+            break;
+        }
+    }
+
+    if ($scoperPath === null) {
+        echo "PHP-Scoper not found.\n";
+        exit(1);
+    }
+
+    $cmd = sprintf(
+        'php %s add-prefix --force',
+        $scoperPath
+    );
+
+    exec($cmd, $outputArray, $returnCode);
+
+    if ($returnCode !== 0) {
+        echo "PHP-Scoper failed with code {$returnCode}\n";
+        exit($returnCode);
+    }
+
+    if (!is_dir(SCOPED_DIR)) {
+        echo SCOPED_DIR . " directory not found. PHP-Scoper may have failed.\n";
+        exit(1);
+    }
+
+    if (!is_writable(SCOPED_DIR)) {
+        echo "Cannot write to " . SCOPED_DIR . " directory. Check permissions.\n";
+        exit(1);
+    }
+
+    $moduleName = basename(getcwd());
+    $scopedComposerJson = [
+        'autoload' => ['classmap' => ['.']],
+        'config' => [
+            'vendor-dir' => '.',
+            'autoloader-suffix' => $moduleName . '_scoped',
+            'classmap-authoritative' => true,
+            'optimize-autoloader' => true
+        ]
+    ];
+
+    $jsonContent = json_encode($scopedComposerJson, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+    if (file_put_contents(SCOPED_DIR . '/composer.json', $jsonContent) === false) {
+        echo "Failed to write composer.json to " . SCOPED_DIR . "\n";
+        exit(1);
+    }
+
+    $cmd = sprintf(
+        'composer dump-autoload --working-dir=%s --optimize --classmap-authoritative',
+        SCOPED_DIR
+    );
+
+    if (DEBUG_MODE) {
+        exec($cmd, $outputArray, $returnCode);
+    } else {
+        exec($cmd . " > /dev/null 2>&1", $outputArray, $returnCode);
+    }
+
+    if ($returnCode !== 0) {
+        echo "Autoloader generation failed with code {$returnCode}\n";
+        exit($returnCode);
+    }
+
+    echo "\nScope packages completed successfully.\n";
+    exit(0);
+} catch (Exception $e) {
+    echo $e->getMessage() . "\n";
+    exit(1);
+}

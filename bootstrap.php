@@ -1,0 +1,23 @@
+<?php
+/**
+ * Copyright (C) 2026 Grand Media LLC. All rights reserved.
+ *
+ * This document is property of Grand Media LLC.
+ * It is a considered confidential and proprietary.
+ *
+ * This document may not be reproduced or transmitted in any form,
+ * in whole or in part, without the express written permission of
+ * Grand Media LLC.
+ */
+
+
+declare(strict_types=1);
+
+require_once ROOT_PATH . '/vendor/autoload.php';
+require_once ROOT_PATH . '/3rdparty/autoload.php';
+
+use gmx\X;
+
+X::path(ROOT_PATH);
+
+X::loadConfig('base.yml');

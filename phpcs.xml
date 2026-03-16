@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<ruleset>
+    <arg name="basepath" value="." />
+    <arg name="extensions" value="php" />
+    <arg name="colors" />
+    <rule ref="PSR12">
+        <exclude name="PSR12.Files.FileHeader.SpacingAfterBlock" />
+        <exclude name="Generic.Files.LineLength" />
+    </rule>
+    <exclude-pattern>vendor/*</exclude-pattern>
+    <exclude-pattern>ide-stubs.php</exclude-pattern>
+    <exclude-pattern>index.php</exclude-pattern>
+    <exclude-pattern>phpunit_autoload.php</exclude-pattern>
+    <file>apps/</file>
+    <file>lib/</file>
+</ruleset>
