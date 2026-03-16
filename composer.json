@@ -1,5 +1,29 @@
 {
+    "name": "gmx/gmx-skeleton",
+    "description": "GMX Framework — skeleton application template",
     "type": "project",
+    "license": "proprietary",
+    "keywords": [
+        "gmx",
+        "framework",
+        "skeleton",
+        "php",
+        "modular-monolith"
+    ],
+    "authors": [
+        {
+            "name": "GMX Team",
+            "email": "hello@gm.st",
+            "homepage": "https://gmx.run"
+        }
+    ],
+    "homepage": "https://gmx.run",
+    "support": {
+        "docs": "https://gmx.run",
+        "issues": "https://code.syn.st/gmx/gmx/issues"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
     "require": {
         "gmx/gmx-php84": "^3.0",
         "php": ">=8.4",
