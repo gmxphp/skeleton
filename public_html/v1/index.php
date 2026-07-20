@@ -20,10 +20,9 @@ require_once ROOT_PATH . '/bootstrap.php';
 use gmx\X;
 
 X::set([
-    'gmx.error.show' => true,
-    'gmx.http.add_method_options' => true,
-    'gmx.http.content_length' => true,
+    'gmx.worker' => false,
 ]);
 
 X::loadApps();
+
 X::run();

@@ -5,7 +5,7 @@ parameters:
     - tests/phpstan_bootstrap.php
   stubFiles:
     - apps/ide-stubs.php
-    - vendor/gmx/gmx-php/ide-stubs.php
+    - vendor/gmx/gmx-php85/ide-stubs.php
   excludePaths:
     - apps/*/tests/*
     - apps/*/vendor/*

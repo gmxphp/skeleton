@@ -17,7 +17,10 @@ require_once ROOT_PATH . '/vendor/autoload.php';
 require_once ROOT_PATH . '/3rdparty/autoload.php';
 
 use gmx\X;
+use lib\bootstrap\EngineCustomizer;
 
 X::path(ROOT_PATH);
 
 X::loadConfig('base.yml');
+
+EngineCustomizer::register();

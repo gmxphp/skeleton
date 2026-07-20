@@ -25,8 +25,8 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {
-        "gmx/gmx-php84": "^3.0",
-        "php": ">=8.4",
+        "gmx/gmx-php85": "^3.0",
+        "php": ">=8.5",
         "ext-apcu": "*",
         "ext-dom": "*",
         "ext-fileinfo": "*",
@@ -35,7 +35,6 @@
         "ext-iconv": "*",
         "ext-igbinary": "*",
         "ext-imagick": "*",
-        "ext-imap": "*",
         "ext-intl": "*",
         "ext-json": "*",
         "ext-libxml": "*",
@@ -74,8 +73,8 @@
         "cs": "XDEBUG_MODE=off vendor/bin/phpcs --standard=phpcs.xml",
         "md": "XDEBUG_MODE=off vendor/bin/phpmd apps/ ansi phpmd.xml",
         "stan": "XDEBUG_MODE=off vendor/bin/phpstan analyse -c phpstan.neon",
-        "test-unit-coverage-html": "XDEBUG_MODE=off php -dpcov.enabled=1 -dpcov.directory=./apps vendor/bin/phpunit -c phpunit.xml --coverage-html tests/_output/coverage/",
-        "test-unit-coverage": "XDEBUG_MODE=off php -dpcov.enabled=1 -dpcov.directory=./apps vendor/bin/phpunit -c phpunit.xml --coverage-text --colors=never --coverage-cobertura tests/_output/coverage.xml",
-        "test-unit": "XDEBUG_MODE=off vendor/bin/phpunit -c phpunit.xml"
+        "test-unit-coverage-html": "XDEBUG_MODE=off php -d memory_limit=512M -d pcov.enabled=1 -d pcov.directory=./apps vendor/bin/phpunit -c phpunit.xml --coverage-html tests/_output/coverage/",
+        "test-unit-coverage": "XDEBUG_MODE=off php -d memory_limit=512M -d pcov.enabled=1 -d pcov.directory=./apps vendor/bin/phpunit -c phpunit.xml --coverage-text --colors=never --coverage-cobertura tests/_output/coverage.xml",
+        "test-unit": "XDEBUG_MODE=off php -d memory_limit=512M vendor/bin/phpunit -c phpunit.xml"
     }
 }

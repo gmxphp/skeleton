@@ -24,4 +24,5 @@ X::set([
 ]);
 
 X::loadApps();
+
 X::run(array_slice($argv, 1));
