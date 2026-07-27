@@ -1,167 +1,86 @@
-# GMX Skeleton
+# GMX Test Kit
 
-Application skeleton for the [GMX Framework](https://gmx.run) — a high-performance PHP
-framework for building scalable web applications with a modular monolith architecture.
+**Unified Integration Testing Kit with Mock and End-to-End Execution Modes**
 
-This repository is the recommended starting point for a new GMX project. It ships:
+A single test kit supporting two integration test execution modes. Switch between them using one environment variable—no test changes required.
 
-- the standard project layout (`apps/`, `config/`, `public_html/`, `bin/`, `var/`)
-- pre-configured `composer.json` with the GMX package registry
-- environment configs for `dev` / `tests` / `stage` / `prod`
-- web entrypoint (`public_html/v1/index.php`) and CLI tool (`bin/gmx`)
-- an example module to copy from
+## 🚀 Execution Modes
 
-> Framework features, architecture and philosophy are described in the
-> [GMX Framework overview](https://docs.syn.st/spaces/GMXPHP) — this README only
-> covers bootstrapping a project from the skeleton.
+| | Mock (default) | E2E |
+|---|---|---|
+| **Transport** | In-process (`executeRoute()`) | Real HTTP requests to a FrankenPHP worker |
+| **Fixtures** | Loaded locally | Loaded by the worker |
+| **Test isolation** | Local transaction | Savepoint within the worker transaction (`/_test/tx/*`) |
+| **PHPUnit database connection** | Full read/write access | **Read-only** control connection (`READ UNCOMMITTED`) |
 
-## Requirements
+## ▶️ Running Tests
 
-- PHP 8.2+
-- Redis 6.0+
-- MySQL 8.0+ / MariaDB 10.5+
-- Composer 2.0+
+### Mock Mode
 
-## Quick Start
-
-### 1. Create a project
+No environment variables are required:
 
 ```bash
-git clone https://github.com/gmxphp/skeleton.git my-project
-cd my-project
-
-# start with a fresh git history
-rm -rf .git && git init
+vendor/bin/phpunit
 ```
 
-### 2. Install dependencies
+### E2E Mode
 
 ```bash
-composer install
+export GMX_TESTING_MODE=e2e
+export GMX_TESTING_BASE_URL=http://127.0.0.1:8080/v1
+export GMX_TEST_KIT_SECRET=<secret>
+
+vendor/bin/phpunit
 ```
 
-The skeleton already includes the GMX composer registry. If you need to add it
-globally (e.g. for CI), run:
+### E2E Environment Requirements
 
-```bash
-composer config repositories.gmx composer https://code.syn.st/api/packages/gmx/composer
-```
+The following must be configured by DevOps:
 
-### 3. Set your license key
+- The FrankenPHP worker must be running with `GMX_TEST_KIT_ENABLED=true` and the same secret.
+- `num_threads` must be set to `1`.
+- The worker request limit must exceed the total number of requests in the test suite.
+- The worker’s test database configuration must match `config/tests.yml`.
+- All test database migrations must be applied before PHPUnit starts.
+- Tests must run strictly sequentially. ParaTest and any other form of parallel execution are prohibited.
 
-Edit `config/base.yml`:
+## 🛡️ Invariants
 
-```yml
-framework:
-  apps:
-    use_proxy_mode: true
-  license:
-    url: "http://license.gmx.run/v1/?key=LICENSE_KEY"
-```
+- The public test contract is identical in both modes:
+  - `mockHttpTransaction()`
+  - `HttpTransactionBuilder`
+  - `capturedStatus`
+  - `capturedDataParsedJson()`
+  - `getFixtureReference()`
+  - `getFixtureData()`
+  - `assertException()`
 
-For licensing inquiries: [sales@gm.st](mailto:sales@gm.st)
+- In E2E mode, all database writes must be performed inside the worker transaction using:
+  - YAML fixtures; or
+  - `TestKitClient::exec()` via `POST /_test/exec`.
 
-### 4. Run
+- In E2E mode, database assertions such as `db()->get()` and `selectOne()` can read the worker’s uncommitted data through `READ UNCOMMITTED`. These assertions must be executed after the HTTP request has completed.
 
-Use [gmx-devstack](https://code.syn.st/gmx/gmx-devstack) — a ready-made Docker
-environment (PHP + Redis + MySQL) wired for this layout.
+- Unit tests based on `AbstractBaseTestCase` do not depend on the selected mode. They continue to use a local writable database with transactional isolation.
 
-## Project Structure
+- Graceful degradation is prohibited. Any control protocol error must immediately fail the entire test suite.
 
-```
-my-project/
-├── 3rdparty/            # Global composer dependencies
-├── apps/                # Your application modules live here
-│   └── hello/           # Example module
-│       ├── App.php      # Module entry point
-│       ├── manifest.yml # Declarative module config (routes, DI, events, tasks)
-│       └── lib/         # Module code (controller/, service/, repository/, ...)
-├── bin/
-│   └── gmx              # CLI: scheduler, workers, maintenance commands
-├── config/              # Environment configuration
-├── lib/                 # Project-wide shared libraries
-├── public_html/
-│   └── v1/index.php     # Web entrypoint (API v1)
-├── tests/               # Test suites
-└── var/                 # Runtime data, gitignored (cache/, logs/, tmp/)
-```
+## ⚠️ Common E2E Errors
 
-Each module is self-contained: its routes, DI, events, background tasks and config
-are declared in its own `manifest.yml`. Modules never reference each other's code
-directly — they communicate via ports, events and queues.
+| Symptom | Cause | Resolution |
+|---|---|---|
+| `SESSION_MISMATCH (worker was restarted?)` | The worker restarted during the test run | Fatal error. Check the worker’s request limit and memory usage, then restart the suite. |
+| `TRANSACTION_RECOVERY_FAILED` | Business logic corrupted or terminated the outer transaction | Restart the worker and investigate the affected test. |
+| `The PHPUnit control connection is READ-ONLY...` | The test attempted to write directly to the database instead of using the worker | Move the write operation to fixtures or `/_test/exec`. |
+| MySQL read-only error from Eloquent or raw PDO | A database write bypassed the PHP wrapper | Move the write operation to fixtures or `/_test/exec`. |
+| `lastInsertId() is not available...` | The ID was requested from the read-only control connection | Use `getFixtureReference()` or obtain `last_insert_id` from `/_test/exec`. |
+| `INVALID_TEST_SECRET` or `NOT_FOUND` on `/_test/*` | The secret does not match, or the test kit module is disabled | Verify `GMX_TEST_KIT_SECRET` and `GMX_TEST_KIT_ENABLED`. |
+| Timeout identifying a specific endpoint | The worker is unavailable or has stopped responding | Check the worker and the `GMX_TESTING_HTTP_TIMEOUT` setting. |
+| `TRANSACTION_RECOVERY_FAILED` on `session/end` | The worker cleaned up the connection, but protected transaction corruption had already been detected | Fatal error. Restart the worker before the next test run. |
+| `SESSION_MISMATCH` or `TRANSACTION_RECOVERY_FAILED` on a business route | The session guard rejected the request before route execution | Fatal for the suite. Subsequent tests in the class fail fast with the original error. |
 
-## Your First Module
-
-```bash
-mkdir -p apps/hello/lib/controller
-```
-
-`apps/hello/manifest.yml`:
-
-```yaml
-name: hello
-version: 1.0.0
-description: My first module
-
-bootstrap:
-  helloController:
-    class: lib\controller\HelloController
-
-routes:
-  - path: /hello
-    method: GET
-    handler: helloController.index
-    id: hello
-```
-
-`apps/hello/lib/controller/HelloController.php`:
-
-```php
-namespace hello\lib\controller;
-
-class HelloController
-{
-    public function index(): array
-    {
-        return ['message' => 'Hello from my first GMX module!'];
-    }
-}
-```
-
-```bash
-curl http://localhost/v1/hello
-```
-
-Where to go next: services and repositories, `manifest.yml` reference
-(events, tasks, middleware, DI) — see the
-[Architecture Guide](https://docs.syn.st/spaces/GMXPHP/pages/51445784).
-
-## Testing
-
-```bash
-./vendor/bin/phpunit          # or: make comp test-unit
-```
-
-Module tests live next to the module (`apps/<module>/tests/`), project-wide
-suites — in `tests/`. See the
-[Testing Guide](https://docs.syn.st/spaces/GMXPHP/pages/51445840).
-
-## Documentation
-
-- [Getting Started](https://docs.syn.st/spaces/GMXPHP/pages/51445782)
-- [Architecture Guide](https://docs.syn.st/spaces/GMXPHP/pages/51445784)
-- [API Reference](https://docs.syn.st/spaces/GMXPHP/pages/51445842)
-- [Testing Guide](https://docs.syn.st/spaces/GMXPHP/pages/51445840)
-
-## Security
-
-For security issues, please email [dev@gm.st](mailto:dev@gm.st) instead of using
-the issue tracker.
-
-## License
-
-GMX Framework is proprietary software owned by **Grand Media LLC**.
-The skeleton itself may be used as a template for projects built on a licensed
-copy of GMX. Licensing: [sales@gm.st](mailto:sales@gm.st)
+## 📄 Copyright
 
 © 2026 Grand Media LLC. All rights reserved.
+
+GMX Framework and its logo are trademarks of Grand Media LLC.
