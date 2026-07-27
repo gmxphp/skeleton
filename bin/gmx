@@ -15,6 +15,11 @@ declare(strict_types=1);
 
 define('ROOT_PATH', dirname(__DIR__));
 
+if (!chdir(__DIR__)) {
+    fwrite(STDERR, "Unable to change working directory to " . __DIR__ . PHP_EOL);
+    exit(1);
+}
+
 require_once ROOT_PATH . '/bootstrap.php';
 
 use gmx\X;

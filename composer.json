@@ -28,6 +28,7 @@
         "gmx/gmx-php85": "^3.0",
         "php": ">=8.5",
         "ext-apcu": "*",
+        "ext-curl": "*",
         "ext-dom": "*",
         "ext-fileinfo": "*",
         "ext-gd": "*",

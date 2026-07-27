@@ -1,5 +1,6 @@
 <?xml version="1.0"?>
 <ruleset>
+    <config name="installed_paths" value="tools/phpcs"/>
     <arg name="basepath" value="." />
     <arg name="extensions" value="php" />
     <arg name="colors" />
@@ -7,6 +8,7 @@
         <exclude name="PSR12.Files.FileHeader.SpacingAfterBlock" />
         <exclude name="Generic.Files.LineLength" />
     </rule>
+    <rule ref="ProjectStandard" />
     <exclude-pattern>vendor/*</exclude-pattern>
     <exclude-pattern>ide-stubs.php</exclude-pattern>
     <exclude-pattern>index.php</exclude-pattern>

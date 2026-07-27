@@ -1,5 +1,4 @@
 <?php
-
 /**
  * Copyright (C) 2026 Grand Media LLC. All rights reserved.
  *

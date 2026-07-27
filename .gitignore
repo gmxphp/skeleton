@@ -3,6 +3,7 @@
 3rdparty/*
 !3rdparty/composer.json
 !3rdparty/composer.lock
+!3rdparty/ide-stubs.php
 apps/*
 config/*
 !config/.gitkeep
@@ -17,6 +18,7 @@ var/logs/*
 !var/logs/.gitkeep
 logs/*
 tests/_output/
+!tests/gmx/
 **/ide-stubs.php
 ide-stubs.php
 *.gmx-license
