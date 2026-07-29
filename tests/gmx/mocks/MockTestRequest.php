@@ -99,6 +99,9 @@ class MockTestRequest extends Request
         if (isset($config['user_agent'])) {
             $this->serverVars['HTTP_USER_AGENT'] = $config['user_agent'];
         }
+        if (isset($config['origin'])) {
+            $this->serverVars['HTTP_ORIGIN'] = $config['origin'];
+        }
         if (isset($config['scheme']) && $config['scheme'] === 'https') {
             $this->serverVars['HTTPS'] = 'on';
         }
