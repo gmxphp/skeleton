@@ -164,9 +164,13 @@ class WriteProxyTestDatabase extends ReadOnlyTestDatabase
 
     private function quoteTable(string $table): string
     {
-        return explode('.', $table)
-        |> (fn($x) => array_map(fn(string $part): string => $this->quoteIdent($part), $x))
-        |> (fn($x) => implode('.', $x));
+        return implode(
+            '.',
+            array_map(
+                fn(string $part): string => $this->quoteIdent($part),
+                explode('.', $table)
+            )
+        );
     }
 
     private function quoteIdent(string $identifier): string
