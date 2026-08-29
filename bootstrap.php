@@ -13,6 +13,8 @@
 
 declare(strict_types=1);
 
+date_default_timezone_set('UTC');
+
 require_once ROOT_PATH . '/vendor/autoload.php';
 require_once ROOT_PATH . '/3rdparty/autoload.php';
 

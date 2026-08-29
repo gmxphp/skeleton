@@ -1,0 +1,46 @@
+framework:
+  apps:
+    log_level: debug
+    preload: false
+    use_proxy_mode: true
+  error:
+    log: true
+    show: true
+  http:
+    add_method_options: true
+    content_length: true
+    errors: true
+    errors_trace: true
+  cli: true
+  worker: false
+
+testing:
+  mode: mock
+
+redis:
+  dbindex: 1
+  host: redis
+  port: 6379
+  timeout: 0
+
+db:
+  profiling: true
+  host: mysql-tests
+  port: 3306
+  user: gmx_user
+  pass: gmx_password
+  charset: utf8mb4
+  driver: mysql
+  pdo_attrs:
+    12: false                                   # PDO::ATTR_PERSISTENT
+    1002: "SET SESSION time_zone = '+00:00'"    # PDO::MYSQL_ATTR_INIT_COMMAND
+  name:
+    main: gmx_project
+
+tasks:
+  scheduler:
+    enabled: true
+    cluster:
+      lock_timeout: 3600
+      inactive_threshold: 600
+      heartbeat_interval: 300
