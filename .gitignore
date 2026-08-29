@@ -4,7 +4,7 @@
 !3rdparty/composer.json
 !3rdparty/composer.lock
 apps/*
-#config/*
+config/*
 !config/.gitkeep
 gmx/
 **/vendor/*
