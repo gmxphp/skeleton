@@ -23,6 +23,8 @@ use lib\bootstrap\EngineCustomizer;
 
 X::path(ROOT_PATH);
 
-X::loadConfig('base.yml');
+$isTestKit = filter_var(getenv('GMX_TEST_KIT_ENABLED'), FILTER_VALIDATE_BOOL);
+
+X::loadConfig($isTestKit ? 'tests-worker.yml' : 'base.yml');
 
 EngineCustomizer::register();

@@ -43,6 +43,11 @@ class ReadOnlyTestDatabase extends DatabaseManager
         'Use fixture references returned by /_test/session/begin ' .
         '(getFixtureReference()) or the last_insert_id field from /_test/exec.';
 
+    private const TRANSACTION_OPTIONS_HINT =
+    'Isolation and snapshots are owned by the worker. ' .
+        'Transaction options are not supported on the e2e control connection; ' .
+        'use POST /_test/tx/begin and POST /_test/tx/rollback for test isolation.';
+
     private const DML_PATTERN =
     '/^\s*(?:INSERT|UPDATE|DELETE|REPLACE|CREATE|ALTER|DROP|TRUNCATE|RENAME|LOAD|CALL|LOCK|UNLOCK|GRANT|REVOKE)\b/i';
 
@@ -109,8 +114,12 @@ class ReadOnlyTestDatabase extends DatabaseManager
      * isolation is owned by the worker (tx/begin + tx/rollback).
      * No-ops keep the base test lifecycle (setUp/tearDown) unchanged.
      */
-    public function beginTransaction(): bool
+    public function beginTransaction(array $options = []): bool
     {
+        if ($options !== []) {
+            throw new RuntimeException(self::TRANSACTION_OPTIONS_HINT);
+        }
+
         return true;
     }
 
@@ -124,8 +133,12 @@ class ReadOnlyTestDatabase extends DatabaseManager
         return true;
     }
 
-    public function transaction(callable $callback)
+    public function transaction(callable $callback, array $options = []): mixed
     {
+        if ($options !== []) {
+            throw new RuntimeException(self::TRANSACTION_OPTIONS_HINT);
+        }
+
         // Read-only callbacks are allowed; any write inside will hit
         // the server-side read-only guard or a DML override above.
         return $callback($this);

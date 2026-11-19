@@ -1,10 +1,13 @@
 framework:
+  config:
+    extensions:
+      - yml
   apps:
     log_level: debug
     preload: false
-    use_proxy_mode: true
+    use_proxy_mode: false
   error:
-    log: true
+    log: false
     show: true
   http:
     add_method_options: true
@@ -33,6 +36,7 @@ db:
   driver: mysql
   pdo_attrs:
     12: false                                   # PDO::ATTR_PERSISTENT
+    1012: false                                 # PDO::MYSQL_ATTR_MULTI_STATEMENTS
     1002: "SET SESSION time_zone = '+00:00'"    # PDO::MYSQL_ATTR_INIT_COMMAND
   name:
     main: gmx_project

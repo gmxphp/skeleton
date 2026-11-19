@@ -506,7 +506,7 @@ abstract class AbstractBaseTestCase extends TestCase
 
             self::$testsExecuted++;
 
-            if ((self::$testsExecuted % 100) === 0) {
+            if ((self::$testsExecuted % 1000) === 0) {
                 gc_collect_cycles();
             }
         }
